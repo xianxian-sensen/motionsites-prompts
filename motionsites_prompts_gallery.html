@@ -1038,7 +1038,8 @@
       #controls { gap: 8px; }
       .toolbar-row, .filter-row { flex-wrap: wrap; }
       .search-box { flex-basis: 100%; }
-      .toolbar-row select { flex: 1 1 calc(50% - 5px); max-width: none; min-width: 0; }
+      .toolbar-row select { flex: 1 1 100%; max-width: none; min-width: 0; }
+      .toolbar-row.has-filters select { flex: 1 1 calc(50% - 5px); }
       .toolbar-row .clear-btn { flex: 1 1 calc(50% - 5px); }
       .filter-row select { flex: 1 1 calc(50% - 6px); max-width: none; min-width: 0; }
       .segmented { flex: 1 1 100%; }
@@ -1067,7 +1068,7 @@
       <div class="header-top">
         <div class="brand">
           <h1>MotionSites Prompt Gallery</h1>
-          <p id="brand-subtitle">正在加载提示词数据…</p>
+          <p id="brand-subtitle"></p>
         </div>
         <div class="stats" id="stats"></div>
       </div>
@@ -1080,7 +1081,7 @@
               <path d="m21 21-4.3-4.3"></path>
             </svg>
             <label class="sr-only" for="search">搜索提示词</label>
-            <input type="text" id="search" placeholder="搜索标题、描述、标签、技术栈、正文…" autocomplete="off">
+            <input type="text" id="search" placeholder="搜索提示词、标签或技术栈…" autocomplete="off">
           </div>
 
           <label class="sr-only" for="sort-select">排序方式</label>
@@ -1088,12 +1089,12 @@
             <option value="default">默认排序</option>
             <option value="newest">最新发布</option>
             <option value="oldest">最旧发布</option>
-            <option value="title">标题 A → Z</option>
+            <option value="title">标题 A-Z</option>
             <option value="longest">提示词最长</option>
             <option value="shortest">提示词最短</option>
           </select>
 
-          <button class="clear-btn" id="clear-btn">清空筛选</button>
+          <button class="clear-btn" id="clear-btn" style="display:none">清空筛选</button>
         </div>
 
         <div class="filter-row">
@@ -1103,8 +1104,8 @@
             <button data-platform="app">App</button>
           </div>
 
-          <div class="segmented" id="tier-group" role="group" aria-label="权限">
-            <button data-tier="all" class="active">全部权限</button>
+          <div class="segmented" id="tier-group" role="group" aria-label="免费与付费">
+            <button data-tier="all" class="active">全部</button>
             <button data-tier="free">免费</button>
             <button data-tier="premium">付费</button>
           </div>
@@ -1138,9 +1139,7 @@
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.3-4.3"></path>
       </svg>
-      <h3>未找到匹配的提示词</h3>
-      <p>尝试调整搜索关键词或筛选条件</p>
-      <button id="empty-clear-btn">清空筛选</button>
+      <h3>没有匹配的提示词</h3>
     </div>
 
     <div id="load-more-wrap">
@@ -1162,7 +1161,7 @@
           <div id="modal-title"></div>
           <div id="modal-badges"></div>
         </div>
-        <button id="modal-close" aria-label="关闭详情">
+        <button id="modal-close" aria-label="关闭">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6 6 18"></path>
             <path d="m6 6 12 12"></path>
@@ -1174,7 +1173,7 @@
         <div class="modal-meta-grid" id="modal-meta"></div>
         <div id="modal-description"></div>
         <div id="modal-chips"></div>
-        <div id="modal-prompt-label"><span>完整提示词</span><span id="modal-char-count"></span></div>
+        <div id="modal-prompt-label"><span>提示词正文</span></div>
         <pre id="modal-prompt"></pre>
       </div>
       <div id="modal-footer">
@@ -1184,14 +1183,14 @@
         </a>
         <a id="modal-github-link" class="modal-btn modal-btn-secondary" target="_blank" rel="noopener noreferrer" style="display:none">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-          <span>GitHub</span>
+          <span>在 GitHub 查看</span>
         </a>
         <button id="modal-copy" class="modal-btn modal-btn-primary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
             <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
           </svg>
-          <span id="modal-copy-label">复制完整提示词</span>
+          <span id="modal-copy-label">复制提示词</span>
         </button>
         <button id="modal-close-btn" class="modal-btn modal-btn-secondary">关闭</button>
       </div>
@@ -1289,7 +1288,6 @@
       platformGroup: document.getElementById('platform-group'),
       clearBtn: document.getElementById('clear-btn'),
       emptyState: document.getElementById('empty-state'),
-      emptyClearBtn: document.getElementById('empty-clear-btn'),
       loadMore: document.getElementById('load-more'),
       toast: document.getElementById('toast'),
       header: document.getElementById('page-header'),
@@ -1301,7 +1299,6 @@
       modalMeta: document.getElementById('modal-meta'),
       modalDescription: document.getElementById('modal-description'),
       modalChips: document.getElementById('modal-chips'),
-      modalCharCount: document.getElementById('modal-char-count'),
       modalPrompt: document.getElementById('modal-prompt'),
       modalClose: document.getElementById('modal-close'),
       modalCloseBtn: document.getElementById('modal-close-btn'),
@@ -1313,6 +1310,12 @@
 
     const SVG_COPY = `<svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>`;
     const SVG_CHECK = `<svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>`;
+
+    function pageError(message) {
+      const err = new Error(message);
+      err.userMessage = message;
+      return err;
+    }
 
     function escapeHtml(str) {
       return String(str == null ? '' : str)
@@ -1326,10 +1329,10 @@
     async function inflateEmbeddedData() {
       const b64 = (document.getElementById('embedded-data')?.textContent || '').trim();
       if (!b64 || b64 === '__EMBEDDED_DATA__') {
-        throw new Error('页面里没有内嵌数据，请运行 python3 build_gallery.py 重新生成');
+        throw pageError('页面数据缺失');
       }
       if (typeof DecompressionStream === 'undefined') {
-        throw new Error('当前浏览器版本过旧，无法解压内嵌数据，请改用新版 Chrome / Edge / Firefox / Safari');
+        throw pageError('当前浏览器版本过旧，无法打开页面');
       }
       const bin = atob(b64);
       const bytes = new Uint8Array(bin.length);
@@ -1392,7 +1395,7 @@
             githubUrl: r['GitHub链接'] || ''
           }));
 
-        if (allPrompts.length === 0) throw new Error('没有可用的提示词数据');
+        if (allPrompts.length === 0) throw pageError('页面里没有可用的提示词数据');
 
         populateFilters();
         populateStats();
@@ -1400,9 +1403,10 @@
         els.resultBar.style.display = 'flex';
         filterAndRender();
       } catch (err) {
-        els.status.classList.add('error');
-        els.status.innerHTML = `加载失败：${escapeHtml(err.message)}<br>页面已内嵌全部数据，正常情况下双击 HTML 即可打开；请尝试用新版 Chrome / Edge / Firefox / Safari 打开，或在仓库目录运行 <code>python3 build_gallery.py</code> 重新生成页面。`;
         console.error(err);
+        els.status.classList.add('error');
+        const message = err && err.userMessage ? err.userMessage : '页面数据没能加载';
+        els.status.innerHTML = `加载失败：${escapeHtml(message)}<br>请重新下载这个 HTML 文件，或换用新版 Chrome / Edge / Firefox / Safari 打开。`;
       }
     }
 
@@ -1419,7 +1423,7 @@
         <span class="stat premium"><b>${premium}</b> 付费</span>
         <span class="stat"><b>${withText}</b> 有正文</span>
       `;
-      els.subtitle.textContent = `${total} 个可一键复制的 AI 设计提示词（${site} 个 Website · ${app} 个 App）`;
+      els.subtitle.textContent = `${total} 条 AI 设计提示词（Website ${site} · App ${app}）`;
     }
 
     function addOptions(selectEl, allLabel, counts) {
@@ -1430,7 +1434,7 @@
         opt.textContent = `${value} (${count})`;
         selectEl.appendChild(opt);
       });
-      selectEl.options[0].textContent = `${allLabel}（${[...counts.values()].reduce((a, b) => a + b, 0)}）`;
+      selectEl.options[0].textContent = allLabel;
     }
 
     function populateFilters() {
@@ -1572,16 +1576,15 @@
           </div>
           <div class="card-meta">
             <span>${escapeHtml(prompt.date)}</span>
-            <span class="meta-dot">·</span>
-            <span>${prompt.charCount} 字符</span>
+            ${prompt.prompt_text ? `<span class="meta-dot">·</span><span>${prompt.charCount} 字符</span>` : ''}
             <span class="text-flag ${prompt.prompt_text ? 'has' : 'none'}">${prompt.prompt_text ? '有正文' : '暂无正文'}</span>
           </div>
         </div>
         <div class="card-footer">
           <span class="card-date">${escapeHtml(prompt.type)}</span>
           <div class="card-actions">
-            <button class="detail-btn" type="button">详情</button>
-            <button class="copy-btn" type="button" aria-label="复制完整提示词" title="${prompt.prompt_text ? '复制完整提示词' : '暂无正文'}" ${prompt.prompt_text ? '' : 'disabled'}>
+            <button class="detail-btn" type="button">查看提示词</button>
+            <button class="copy-btn" type="button" aria-label="复制提示词" title="复制提示词" ${prompt.prompt_text ? '' : 'disabled'}>
               ${SVG_COPY}${SVG_CHECK}
             </button>
           </div>
@@ -1628,14 +1631,14 @@
       const add = (key, label, value) => chips.push({ key, label, value });
       if (state.query.trim()) add('query', '搜索', state.query.trim());
       if (state.platform !== 'all') add('platform', '平台', state.platform === 'app' ? 'App' : 'Website');
-      if (state.tier !== 'all') add('tier', '权限', state.tier === 'free' ? '免费' : '付费');
+      if (state.tier !== 'all') add('tier', '', state.tier === 'free' ? '免费' : '付费');
       if (state.domain !== 'all') add('domain', '主题', state.domain);
       if (state.type !== 'all') add('type', '类型', state.type);
       if (state.tag !== 'all') add('tag', '标签', state.tag);
       if (state.tech !== 'all') add('tech', '技术栈', state.tech);
 
       els.activeFilters.innerHTML = chips.map(c =>
-        `<button class="active-chip" type="button" data-key="${c.key}" title="点击移除该筛选">${escapeHtml(c.label)}：${escapeHtml(c.value)}<span class="x">×</span></button>`
+        `<button class="active-chip" type="button" data-key="${c.key}" title="移除筛选" aria-label="移除筛选：${escapeHtml((c.label ? c.label + ' ' : '') + c.value)}">${escapeHtml(c.label ? c.label + '：' : '')}${escapeHtml(c.value)}<span class="x" aria-hidden="true">×</span></button>`
       ).join('');
       els.activeFilters.querySelectorAll('.active-chip').forEach(btn => {
         btn.addEventListener('click', () => removeFilter(btn.dataset.key));
@@ -1653,6 +1656,10 @@
         ? `共 <b>${total}</b> 条提示词`
         : `筛选出 <b>${shown}</b> / ${total} 条提示词`;
       renderActiveFilters();
+      const hasActiveFilters = !!(state.query.trim() || state.platform !== 'all' || state.tier !== 'all'
+        || state.domain !== 'all' || state.type !== 'all' || state.tag !== 'all' || state.tech !== 'all');
+      els.clearBtn.style.display = hasActiveFilters ? '' : 'none';
+      els.clearBtn.parentElement.classList.toggle('has-filters', hasActiveFilters);
 
       if (shown === 0) {
         els.emptyState.style.display = 'block';
@@ -1736,7 +1743,6 @@
         <span class="badge ${prompt.is_free ? 'badge-free' : 'badge-premium'}">${prompt.is_free ? '免费' : '付费'}</span>
         <span class="badge ${prompt.platform === 'app' ? 'badge-platform-app' : 'badge-platform-website'}">${prompt.platform === 'app' ? 'App' : 'Website'}</span>
         <span class="badge badge-category">${escapeHtml(prompt.domain)}</span>
-        ${prompt.type ? `<span class="badge badge-type">${escapeHtml(prompt.type)}</span>` : ''}
       `;
 
       // 封面
@@ -1758,7 +1764,7 @@
 
       els.modalMeta.innerHTML = `
         <div class="meta-item"><span class="k">发布日期</span><span class="v">${escapeHtml(prompt.date || '-')}</span></div>
-        <div class="meta-item"><span class="k">字符数</span><span class="v">${prompt.charCount}</span></div>
+        <div class="meta-item"><span class="k">字符数</span><span class="v">${prompt.prompt_text ? prompt.charCount : '-'}</span></div>
         <div class="meta-item"><span class="k">页面类型</span><span class="v">${escapeHtml(prompt.type || '-')}</span></div>
         <div class="meta-item"><span class="k">React 源码</span><span class="v">${prompt.hasReact ? '有' : '无'}</span></div>
       `;
@@ -1783,12 +1789,11 @@
         });
       });
 
-      els.modalCharCount.textContent = prompt.prompt_text ? `${prompt.prompt_text.length} 字符` : '';
       els.modalPrompt.classList.toggle('empty', !prompt.prompt_text);
-      els.modalPrompt.textContent = prompt.prompt_text || '该付费条目暂无正文（站点接口返回 paid_only，无法获取）。';
+      els.modalPrompt.textContent = prompt.prompt_text || '该付费条目暂无正文，可到 motionsites.ai 查看。';
 
       els.modalCopy.disabled = !prompt.prompt_text;
-      els.modalCopyLabel.textContent = prompt.prompt_text ? '复制完整提示词' : '暂无正文';
+      els.modalCopyLabel.textContent = '复制提示词';
       els.modalCopy.onclick = () => copyPrompt(prompt.prompt_text || '', null);
 
       els.modalSiteLink.href = prompt.pageUrl || '#';
@@ -1860,7 +1865,6 @@
     });
 
     els.clearBtn.addEventListener('click', clearFilters);
-    els.emptyClearBtn.addEventListener('click', clearFilters);
 
     els.loadMore.addEventListener('click', renderBatch);
 
