@@ -42,4 +42,4 @@
 ## 使用方式
 
 - CSV：用 Excel / WPS / 任意表格软件打开，可按「权限 / 平台 / 页面类型 / 主题领域 / 标签」筛选
-- 画廊网页：需通过本地 HTTP 服务打开（浏览器限制 `file://` 读取 CSV），例如在该目录运行 `python3 -m http.server`，然后访问 `http://localhost:8000/motionsites_prompts_gallery.html`
+- 画廊网页：需通过本地 HTTP 服务打开（浏览器限制 `file://` 读取 CSV），例如在该目录运行 `python3 -m http.server`，然后访问 `http://localhost:8000/motionsites_prompts_gallery.html`；支持关键词搜索（标题/描述/标签/技术栈/正文）、主题领域/页面类型/标签/技术栈/平台/权限筛选、排序、预览图与视频悬停预览、分批加载和详情弹窗
