@@ -4,13 +4,33 @@
 
 ## 内容
 
-- `motionsites_all_prompts.json` - 全部 1002 条提示词（含 AI 生成中文描述）
-- `motionsites_app_prompts.json` - 41 条 App 提示词
-- `motionsites_website_prompts.json` - 961 条 Website 提示词
-- `motionsites_free_prompts.json` - 446 条免费提示词
-- `motionsites_premium_prompts.json` - 556 条付费提示词
-- `motionsites_all_prompts.csv` - CSV 格式表格
-- `motionsites_prompts_gallery.html` - 可直接打开的卡片画廊网页
+- `motionsites_all_prompts.csv` - 全部 1002 条提示词（单一数据源，UTF-8 带 BOM，可直接用 Excel / 表格软件打开）
+- `motionsites_prompts_gallery.html` - 卡片画廊网页（读取上面的 CSV）
+- `crawl_motionsites.py` - 原始抓取脚本
+- `prompt-luxury-analysis/` - 提示词分析报告页面
+
+## CSV 字段说明
+
+| 列名 | 说明 |
+| --- | --- |
+| 序号 | 行号 |
+| ID | 提示词唯一 ID（站点页面 https://motionsites.ai/design/ID） |
+| 标题 | 提示词标题（站点当前展示名） |
+| 权限 | 免费 / 付费 |
+| 平台 | Website / App |
+| 页面类型 | 按原站 type 归一化：首屏 Hero、落地页 Landing Page、功能 Features、页脚 Footer、行动号召 CTA、仪表盘 Dashboard、社媒素材 Social Media、关于 About、轮播 Carousel、定价 Pricing、登录/注册 Login & Signup、FAQ、用户评价 Testimonials、表单 Form、404 页面、数据展示 Stats、博客 Blog、3D 网站、移动应用 App 等 |
+| 主题领域 | 按原站分类归并成的 17 个领域：创意与设计、SaaS 与企业服务、电商与零售、AI 与科技、餐饮与食品、健康与医疗、时尚与美妆、旅游与酒店、娱乐与媒体、金融与金融科技、房产与建筑、生活与社区、汽车与交通、游戏与 Web3、体育与户外、教育与学习、通用 / 跨行业 |
+| 标签 | 风格/形式标签，多个用 "; " 分隔（如 3D、暗色主题、玻璃拟态、视频背景、视差、滚动驱动、交互式、动效、仪表盘布局等） |
+| 技术栈 | 从提示词正文中识别的技术（React、Tailwind CSS、TypeScript、GSAP、Three.js 等，无正文时为空） |
+| 原站分类 | 站点原始 category 字段（未清洗，便于核对） |
+| 描述 | 中文简介（旧条目保留原描述，新条目部分为自动生成占位） |
+| 提示词内容 | 完整提示词正文（暂无正文的为空） |
+| 字符数 | 提示词正文字符数 |
+| 发布日期 | 站点记录的创建日期 YYYY-MM-DD |
+| 站点链接 | 该提示词在 motionsites.ai 的页面 |
+| 预览图 / 视频预览 | 站点提供的预览素材链接 |
+| React源码 | 有 / 无 |
+| GitHub链接 | 站点标注的 GitHub 链接（无则为空） |
 
 ## 数据状态（更新于 2026-12-31）
 
@@ -21,4 +41,5 @@
 
 ## 使用方式
 
-直接在浏览器中打开 `motionsites_prompts_gallery.html` 即可。
+- CSV：用 Excel / WPS / 任意表格软件打开，可按「权限 / 平台 / 页面类型 / 主题领域 / 标签」筛选
+- 画廊网页：需通过本地 HTTP 服务打开（浏览器限制 `file://` 读取 CSV），例如在该目录运行 `python3 -m http.server`，然后访问 `http://localhost:8000/motionsites_prompts_gallery.html`

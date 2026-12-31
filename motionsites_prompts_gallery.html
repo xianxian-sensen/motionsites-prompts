@@ -901,9 +901,40 @@
   </div>
 
   <script>
-    const DATA_URL = './motionsites_all_prompts.json';
+    const DATA_URL = './motionsites_all_prompts.csv';
     let allPrompts = [];
     let filteredPrompts = [];
+
+    // 轻量 CSV 解析（支持引号包裹、字段内换行与双引号转义）
+    function parseCSV(text) {
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      const rows = [];
+      let row = [], field = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; } else { inQuotes = false; }
+          } else { field += ch; }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field); field = '';
+        } else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(field); field = '';
+          if (row.length > 1 || row[0] !== '') rows.push(row);
+          row = [];
+        } else { field += ch; }
+      }
+      if (field !== '' || row.length) { row.push(field); rows.push(row); }
+      const header = rows.shift();
+      return rows.map(r => {
+        const o = {};
+        header.forEach((h, idx) => { o[h] = r[idx] ?? ''; });
+        return o;
+      });
+    }
 
     const els = {
       status: document.getElementById('status'),
@@ -936,11 +967,25 @@
       try {
         const res = await fetch(DATA_URL);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (!Array.isArray(data)) throw new Error('数据格式错误');
+        const csvRows = parseCSV(await res.text());
+        if (!Array.isArray(csvRows)) throw new Error('数据格式错误');
 
-        const required = ['id', 'title', 'category', 'type', 'is_free', 'prompt_text'];
-        allPrompts = data.filter(p => required.every(k => p.hasOwnProperty(k)));
+        allPrompts = csvRows
+          .filter(r => r['ID'] && r['标题'])
+          .map(r => ({
+            id: r['ID'],
+            title: r['标题'],
+            category: r['主题领域'] || r['原站分类'] || '',
+            rawCategory: r['原站分类'] || '',
+            type: r['页面类型'] || '',
+            is_free: r['权限'] === '免费',
+            platform: r['平台'] === 'App' ? 'app' : 'website',
+            prompt_text: r['提示词内容'] || '',
+            description: r['描述'] || '',
+            tags: r['标签'] || '',
+            tech: r['技术栈'] || '',
+            pageUrl: r['站点链接'] || '',
+          }));
 
         if (allPrompts.length === 0) throw new Error('没有可用的提示词数据');
 
