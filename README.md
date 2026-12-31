@@ -5,7 +5,8 @@
 ## 内容
 
 - `motionsites_all_prompts.csv` - 全部 1002 条提示词（单一数据源，UTF-8 带 BOM，可直接用 Excel / 表格软件打开）
-- `motionsites_prompts_gallery.html` - 卡片画廊网页（读取上面的 CSV）
+- `motionsites_prompts_gallery.html` - 卡片画廊网页（独立单文件，已内嵌全部提示词数据，直接双击即可打开，不依赖本地服务器；通过 HTTP 打开且同目录有 CSV 时优先读取 CSV）
+- `build_gallery.py` - 把 CSV 压缩内嵌进画廊 HTML 的构建脚本（只依赖 Python 标准库）
 - `crawl_motionsites.py` - 原始抓取脚本
 - `prompt-luxury-analysis/` - 提示词分析报告页面
 
@@ -42,4 +43,5 @@
 ## 使用方式
 
 - CSV：用 Excel / WPS / 任意表格软件打开，可按「权限 / 平台 / 页面类型 / 主题领域 / 标签」筛选
-- 画廊网页：需通过本地 HTTP 服务打开（浏览器限制 `file://` 读取 CSV），例如在该目录运行 `python3 -m http.server`，然后访问 `http://localhost:8000/motionsites_prompts_gallery.html`；支持关键词搜索（标题/描述/标签/技术栈/正文）、主题领域/页面类型/标签/技术栈/平台/权限筛选、排序、预览图与视频悬停预览、分批加载和详情弹窗
+- 画廊网页：直接双击 `motionsites_prompts_gallery.html` 即可打开（数据已压缩内嵌在 HTML 里，不需要本地 HTTP 服务，也不需要把 CSV 放在旁边）；支持关键词搜索（标题/描述/标签/技术栈/正文）、主题领域/页面类型/标签/技术栈/平台/权限筛选、排序、预览图与视频悬停预览、分批加载和详情弹窗
+- 更新数据后：在仓库目录运行 `python3 build_gallery.py`，即可把最新的 `motionsites_all_prompts.csv` 重新压缩内嵌进 HTML（不运行的话，直接双击打开看到的仍是上一次内嵌的数据）
